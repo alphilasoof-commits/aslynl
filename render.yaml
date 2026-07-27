@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: asly-webdesign
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    previews:
+      generation: automatic
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=604800
