@@ -38,12 +38,12 @@
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Contactformulier: verstuurt via FormSubmit naar info@asly.nl.
-  // Eerste aanvraag op een nieuw domein: FormSubmit stuurt eenmalig een
-  // activatiemail naar info@asly.nl; pas na die klik komen aanvragen binnen.
+  // Contactformulier: verstuurt via Web3Forms (formulier "asly.nl contactformulier",
+  // account al.philasoof@gmail.com). De access key is openbaar bedoeld.
   var form = document.getElementById("contact-form");
   if (form) {
-    var ENDPOINT = "https://formsubmit.co/ajax/info@asly.nl";
+    var ENDPOINT = "https://api.web3forms.com/submit";
+    var ACCESS_KEY = "439ea292-188c-46dd-9bf4-33f1d37ef182";
     var status = document.getElementById("form-status");
     var button = form.querySelector('button[type="submit"]');
 
@@ -60,7 +60,7 @@
       if (!form.reportValidity()) return;
 
       // Honeypot: echte bezoekers zien dit veld niet
-      var hp = form.querySelector('[name="_honey"]');
+      var hp = form.querySelector('[name="botcheck"]');
       if (hp && hp.value) return;
 
       var naam = form.querySelector("#naam").value.trim();
@@ -72,10 +72,10 @@
         telefoon: form.querySelector("#telefoon").value.trim(),
         pakket: pakketEl.options[pakketEl.selectedIndex].text,
         bericht: form.querySelector("#bericht").value.trim(),
-        _subject: "Nieuwe aanvraag via asly.nl: " + naam,
-        _replyto: form.querySelector("#email").value.trim(),
-        _template: "table",
-        _captcha: "false"
+        access_key: ACCESS_KEY,
+        subject: "Nieuwe aanvraag via asly.nl: " + naam,
+        from_name: "asly.nl contactformulier",
+        replyto: form.querySelector("#email").value.trim()
       };
 
       if (button) { button.disabled = true; button.textContent = "Bezig met versturen…"; }
