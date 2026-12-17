@@ -797,3 +797,5 @@ table.compare td .tick { color: var(--volt); font-weight: 700; }
 .legal ul { margin: 0 0 1rem 1.2rem; list-style: disc; }
 .legal li { margin-bottom: 0.45rem; color: var(--muted); }
 .legal a { color: var(--volt); text-decoration: underline; }
+.legal ol.legal-sub { margin: 0 0 1rem 1.3rem; list-style: decimal; }
+.legal ol.legal-sub li { margin-bottom: 0.55rem; color: var(--muted); }
