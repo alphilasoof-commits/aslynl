@@ -80,7 +80,12 @@
 
       if (button) { button.disabled = true; button.textContent = "Bezig met versturen…"; }
 
+      // Geen antwoord binnen 15 s: afbreken en alternatief tonen
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+
       fetch(ENDPOINT, {
+        signal: ctrl ? ctrl.signal : undefined,
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data)
@@ -98,6 +103,7 @@
           toon('Het versturen is helaas niet gelukt. Mail je bericht naar <a href="mailto:info@asly.nl">info@asly.nl</a> of app naar <a href="https://wa.me/31639293727">06 39 29 37 27</a>.', true);
         })
         .then(function () {
+          if (timer) clearTimeout(timer);
           if (button) { button.disabled = false; button.textContent = "Verstuur aanvraag"; }
         });
     });
