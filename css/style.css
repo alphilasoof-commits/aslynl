@@ -601,6 +601,8 @@ section { padding: clamp(4rem, 9vw, 7.5rem) 0; }
 }
 
 .form-status.visible { display: block; }
+.form-status.error { background: rgba(255,90,90,0.08); border-color: #FF6B6B; }
+.form-status a { color: var(--volt); text-decoration: underline; }
 
 /* ---------- contact info ---------- */
 

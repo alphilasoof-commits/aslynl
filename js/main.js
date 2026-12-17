@@ -38,23 +38,68 @@
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Contactformulier — front-end demo.
-  // Koppel in productie een formulier-service (bijv. Formspree of eigen
-  // mail-endpoint) via het action-attribuut en verwijder deze handler.
+  // Contactformulier: verstuurt via FormSubmit naar info@asly.nl.
+  // Eerste aanvraag op een nieuw domein: FormSubmit stuurt eenmalig een
+  // activatiemail naar info@asly.nl; pas na die klik komen aanvragen binnen.
   var form = document.getElementById("contact-form");
   if (form) {
+    var ENDPOINT = "https://formsubmit.co/ajax/info@asly.nl";
+    var status = document.getElementById("form-status");
+    var button = form.querySelector('button[type="submit"]');
+
+    function toon(tekst, fout) {
+      if (!status) return;
+      status.innerHTML = tekst;
+      status.classList.add("visible");
+      status.classList.toggle("error", !!fout);
+      status.focus();
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var status = document.getElementById("form-status");
-      var name = form.querySelector("#naam");
-      if (status) {
-        status.textContent =
-          "Bedankt " + (name && name.value ? name.value : "") +
-          "! Je aanvraag is verstuurd. Je hoort binnen één werkdag van me — meestal sneller.";
-        status.classList.add("visible");
-        status.focus();
-      }
-      form.reset();
+      if (!form.reportValidity()) return;
+
+      // Honeypot: echte bezoekers zien dit veld niet
+      var hp = form.querySelector('[name="_honey"]');
+      if (hp && hp.value) return;
+
+      var naam = form.querySelector("#naam").value.trim();
+      var pakketEl = form.querySelector("#pakket");
+      var data = {
+        naam: naam,
+        bedrijf: form.querySelector("#bedrijf").value.trim(),
+        email: form.querySelector("#email").value.trim(),
+        telefoon: form.querySelector("#telefoon").value.trim(),
+        pakket: pakketEl.options[pakketEl.selectedIndex].text,
+        bericht: form.querySelector("#bericht").value.trim(),
+        _subject: "Nieuwe aanvraag via asly.nl: " + naam,
+        _replyto: form.querySelector("#email").value.trim(),
+        _template: "table",
+        _captcha: "false"
+      };
+
+      if (button) { button.disabled = true; button.textContent = "Bezig met versturen…"; }
+
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok && String(res.j.success) === "true") {
+            toon("Bedankt " + naam.replace(/[<>&"]/g, "") + "! Je aanvraag is verstuurd. Je hoort binnen één werkdag van me, meestal sneller.");
+            form.reset();
+          } else {
+            throw new Error("niet verstuurd");
+          }
+        })
+        .catch(function () {
+          toon('Het versturen is helaas niet gelukt. Mail je bericht naar <a href="mailto:info@asly.nl">info@asly.nl</a> of app naar <a href="https://wa.me/31639293727">06 39 29 37 27</a>.', true);
+        })
+        .then(function () {
+          if (button) { button.disabled = false; button.textContent = "Verstuur aanvraag"; }
+        });
     });
   }
 })();
